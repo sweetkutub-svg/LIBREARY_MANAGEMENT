@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Books - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div><span class="s-logo-title">LMS</span><span class="s-logo-sub">Library System</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link active"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Books</h1>
+                <p>Manage your library books and collections.</p>
+            </div>
+            <a href="/staff/add-book" class="header-action-btn">
+                <i class="fa-solid fa-plus"></i> Add New Book
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="table-section">
+            <div class="table-header">
+                <h2>All Books</h2>
+                <span class="count-badge">{{ books|length }} total</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>ISBN</th>
+                            <th>Total</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><code>{{ book.book_code }}</code></td>
+                            <td><strong>{{ book.title }}</strong></td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.genre }}</td>
+                            <td>{{ book.isbn if book.isbn else '-' }}</td>
+                            <td>{{ book.total_copies }}</td>
+                            <td>{{ book.available_copies }}</td>
+                            <td>
+                                <span class="badge {% if book.available_copies > 0 %}badge-available{% else %}badge-issued{% endif %}">
+                                    {% if book.available_copies > 0 %}Available{% else %}Out of Stock{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/staff/delete-book/{{ book.id }}"
+                                   class="delete-btn"
+                                   onclick="return confirm('Delete this book?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="10" class="no-data">No books in library</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Books - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body student-dash-body">
+
+    <aside class="sidebar student-sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div>
+                <span class="s-logo-title">LMS</span>
+                <span class="s-logo-sub">Library System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">LIBRARY</p>
+            <a href="/student/dashboard" class="nav-link">
+                <i class="fa-solid fa-gauge"></i> Dashboard
+            </a>
+            <a href="/student/all-books" class="nav-link">
+                <i class="fa-solid fa-book"></i> All Books
+            </a>
+            <p class="nav-label">MY ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>All Books</h1>
+                <p>Browse all available books in the library.</p>
+            </div>
+            <div class="header-user">
+                <div class="user-info">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>{{ session.student_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="search-bar-section">
+            <form action="/student/all-books" method="GET" class="search-form">
+                <div class="search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="q" placeholder="Search by book title or author..."
+                           value="{{ query if query else '' }}">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="table-section" style="margin-bottom:32px;">
+            <div class="table-header">
+                <h2>All Books</h2>
+                <span class="count-badge">{{ books|length }} books</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>ISBN</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td><code>{{ book.book_code }}</code></td>
+                            <td><strong>{{ book.title }}</strong></td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.genre }}</td>
+                            <td>{{ book.isbn if book.isbn else '-' }}</td>
+                            <td>{{ book.available_copies }} / {{ book.total_copies }}</td>
+                            <td>
+                                <span class="badge {% if book.available_copies > 0 %}badge-available{% else %}badge-issued{% endif %}">
+                                    {% if book.available_copies > 0 %}Available{% else %}Unavailable{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="no-data">No books found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

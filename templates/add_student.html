@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div>
+                <span class="s-logo-title">LMS</span>
+                <span class="s-logo-sub">Library System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link active"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link active"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Add New Student</h1>
+                <p>Register a new student member to the library system.</p>
+            </div>
+            <a href="/staff/students" class="header-action-btn outline-btn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Members
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% set msg = messages[0] %}
+                <div class="flash-msg {% if 'already' in msg %}flash-error{% endif %}">
+                    <i class="fa-solid {% if 'already' in msg %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                    {{ msg }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <div class="form-card">
+                <h2 class="form-card-title">
+                    <i class="fa-solid fa-user-graduate"></i> Student Details
+                </h2>
+                <form method="POST" action="/staff/add-student">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user"></i> Full Name</label>
+                            <input type="text" name="name" placeholder="Enter student full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-id-card"></i> Roll Number</label>
+                            <input type="text" name="roll_number" placeholder="e.g. D242507001" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+                            <input type="text" name="phone" placeholder="10-digit mobile number" required maxlength="10">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-layer-group"></i> Book Limit</label>
+                            <input type="number" name="book_limit" value="3" min="1" max="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-building-columns"></i> Department</label>
+                            <select name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science & Technology</option>
+                                <option value="Electrical">Electrical Engineering</option>
+                                <option value="Mechanical">Mechanical Engineering</option>
+                                <option value="Civil">Civil Engineering</option>
+                                <option value="Electronics">Electronics & Communication</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn staff-submit">
+                            <i class="fa-solid fa-user-plus"></i> Add Student
+                        </button>
+                        <a href="/staff/students" class="cancel-btn">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

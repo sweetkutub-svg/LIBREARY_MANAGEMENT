@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Bengal Institute of Polytechnic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="landing-body">
+
+    <header class="landing-header">
+        <div class="logo-area">
+            <i class="fa-solid fa-book-open"></i>
+            <div>
+                <span class="logo-title">LMS</span>
+                <span class="logo-sub">Library Management System</span>
+            </div>
+        </div>
+        <div class="header-quote">
+            <i class="fa-solid fa-quote-left"></i>
+            <span>A good book is <strong>a good friend.</strong></span>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-text">
+            <h1>Library Management <span class="gold-text">System</span></h1>
+            <div class="hero-line"></div>
+            <p>A smart solution to manage your library resources, members, and transactions efficiently.</p>
+            <div class="hero-tagline">
+                <i class="fa-solid fa-award"></i>
+                <em>Smart Library, Smarter Tomorrow.</em>
+                <i class="fa-solid fa-award"></i>
+            </div>
+        </div>
+        <div class="hero-image">
+            <div class="hero-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&q=80" alt="Library">
+                <div class="hero-icon-badge">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-cards-section">
+        <div class="login-card staff-card">
+            <div class="card-icon staff-icon">
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <h2>Staff Login</h2>
+            <p>Manage library resources and activities</p>
+            <form action="/staff/login" method="GET">
+                <a href="/staff/login" class="login-btn staff-btn">
+                    Login <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </form>
+        </div>
+
+        <div class="login-card student-card">
+            <div class="card-icon student-icon">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <h2>Student Login</h2>
+            <p>Explore and borrow library resources</p>
+            <a href="/student/login" class="login-btn student-btn">
+                Login <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <section class="features-bar">
+        <div class="feature-item">
+            <i class="fa-solid fa-books"></i>
+            <div>
+                <strong>Manage Books</strong>
+                <span>Add, update and organize library resources</span>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-users"></i>
+            <div>
+                <strong>Manage Members</strong>
+                <span>Register and manage library members</span>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            <div>
+                <strong>Transactions</strong>
+                <span>Issue, return and track all transactions</span>
+            </div>
+        </div>
+        <div class="feature-item">
+            <i class="fa-solid fa-chart-bar"></i>
+            <div>
+                <strong>Reports</strong>
+                <span>View insightful reports and analytics</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="landing-footer">
+        <span>Bengal Institute of Polytechnic, Dubrajpur, Birbhum - 731124</span>
+        <span>Academic Year 2024-2027 | Department of Computer Science & Technology</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

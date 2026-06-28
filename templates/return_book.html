@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Book - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div><span class="s-logo-title">LMS</span><span class="s-logo-sub">Library System</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link active"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Return Book</h1>
+                <p>Search student by roll number to view and process book returns.</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <div class="form-card">
+                <h2 class="form-card-title"><i class="fa-solid fa-magnifying-glass"></i> Search Student by Roll Number</h2>
+                <form method="POST" action="/staff/return-book">
+                    <input type="hidden" name="action" value="search">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-id-card"></i> Student Roll Number</label>
+                            <input type="text" name="roll_number" placeholder="e.g. D242507008" required
+                                   value="{{ found_student.roll_number if found_student else '' }}">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn staff-submit">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        {% if found_student %}
+        <section class="form-section" style="padding-top:0;">
+            <div class="form-card">
+                <div class="student-info-box">
+                    <div class="member-avatar" style="width:52px;height:52px;font-size:1.3rem;background:var(--navy);flex-shrink:0;">
+                        {{ found_student.name[0] }}
+                    </div>
+                    <div style="flex:1;">
+                        <strong style="font-size:1rem;">{{ found_student.name }}</strong>
+                        <span>{{ found_student.roll_number }} | {{ found_student.department }}</span>
+                        <span>
+                            Behavior:
+                            <span class="behavior-inline behavior-{{ found_student.behavior_label | lower }}">
+                                {{ found_student.behavior_label }}
+                            </span>
+                            &nbsp;|&nbsp; Score: <strong>{{ found_student.behavior_score }}/100</strong>
+                        </span>
+                    </div>
+                </div>
+
+                {% if student_books %}
+                <h2 class="form-card-title" style="margin-top:20px;">
+                    <i class="fa-solid fa-rotate-left"></i> Currently Issued Books
+                </h2>
+                <div class="table-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Book Title</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Fine (Rs.)</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bk in student_books %}
+                            <tr class="{{ 'overdue-row' if bk.is_overdue else '' }}">
+                                <td><code>{{ bk.book_code }}</code></td>
+                                <td>
+                                    <strong>{{ bk.title }}</strong>
+                                    {% if bk.is_overdue %}
+                                    <span class="badge badge-overdue" style="margin-left:6px;">Overdue</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ bk.issue_date }}</td>
+                                <td>{{ bk.due_date }}</td>
+                                <td>
+                                    {% if bk.fine > 0 %}
+                                    <span class="fine-amount">Rs. {{ bk.fine }}</span>
+                                    {% else %}
+                                    <span style="color:var(--text-muted);">No fine</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge {% if bk.is_overdue %}badge-overdue{% else %}badge-issued{% endif %}">
+                                        {% if bk.is_overdue %}Overdue{% else %}Issued{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="/staff/return-book" style="display:inline;">
+                                        <input type="hidden" name="action" value="return">
+                                        <input type="hidden" name="issue_id" value="{{ bk.id }}">
+                                        <button type="submit" class="return-confirm-btn"
+                                            onclick="return confirm('Return \'{{ bk.title }}\'?{% if bk.fine > 0 %} Fine to collect: Rs.{{ bk.fine }}{% endif %}')">
+                                            <i class="fa-solid fa-rotate-left"></i> Return
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="no-data" style="padding:24px 0;">This student has no currently issued books.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

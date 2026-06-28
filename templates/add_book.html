@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div><span class="s-logo-title">LMS</span><span class="s-logo-sub">Library System</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link active"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Add New Book</h1>
+                <p>Fill in the details to add a new book to the library.</p>
+            </div>
+            <a href="/staff/manage-books" class="header-action-btn outline-btn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Books
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <div class="form-card">
+                <h2 class="form-card-title"><i class="fa-solid fa-book"></i> Book Details</h2>
+                <form method="POST" action="/staff/add-book">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-barcode"></i> Book Code</label>
+                            <input type="text" name="book_code" placeholder="e.g. BK016" required style="text-transform:uppercase;">
+                            <small style="color:var(--text-muted);font-size:0.76rem;margin-top:3px;">Unique code used for issuing/returning</small>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-heading"></i> Book Title</label>
+                            <input type="text" name="title" placeholder="Enter book title" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-pen-nib"></i> Author Name</label>
+                            <input type="text" name="author" placeholder="Enter author name" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-tag"></i> Genre / Category</label>
+                            <select name="genre" required>
+                                <option value="">Select Genre</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Self Help">Self Help</option>
+                                <option value="Biography">Biography</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Business">Business</option>
+                                <option value="History">History</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-hashtag"></i> ISBN (Optional)</label>
+                            <input type="text" name="isbn" placeholder="e.g. 978-0262033848">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-copy"></i> Number of Copies</label>
+                            <input type="number" name="copies" min="1" value="1" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn staff-submit">
+                            <i class="fa-solid fa-plus"></i> Add Book
+                        </button>
+                        <a href="/staff/manage-books" class="cancel-btn">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

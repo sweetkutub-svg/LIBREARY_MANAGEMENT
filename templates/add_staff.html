@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Staff - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div>
+                <span class="s-logo-title">LMS</span>
+                <span class="s-logo-sub">Library System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link active"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Staff Management</h1>
+                <p>Add new staff members or remove existing ones.</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% set msg = messages[0] %}
+                <div class="flash-msg {% if 'already' in msg or 'cannot' in msg %}flash-error{% endif %}">
+                    <i class="fa-solid {% if 'already' in msg or 'cannot' in msg %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                    {{ msg }}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-section">
+            <div class="form-card">
+                <h2 class="form-card-title">
+                    <i class="fa-solid fa-user-shield"></i> Add New Staff Member
+                </h2>
+                <form method="POST" action="/staff/add-staff">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-user"></i> Full Name</label>
+                            <input type="text" name="name" placeholder="Enter staff full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-at"></i> Username</label>
+                            <input type="text" name="username" placeholder="Login username" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="text" name="password" placeholder="Set a password" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn staff-submit">
+                            <i class="fa-solid fa-user-plus"></i> Add Staff Member
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="table-header">
+                <h2>All Staff Members</h2>
+                <span class="count-badge">{{ staff_list|length }} members</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in staff_list %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <div class="member-cell">
+                                    <div class="member-avatar" style="background: #4f46e5;">{{ s.name[0] }}</div>
+                                    <strong>{{ s.name }}</strong>
+                                    {% if s.id == session.staff_id %}
+                                        <span class="badge badge-available" style="margin-left:8px;">You</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ s.username }}</td>
+                            <td>
+                                {% if s.id != session.staff_id %}
+                                <a href="/staff/delete-staff/{{ s.id }}"
+                                   class="delete-btn"
+                                   onclick="return confirm('Remove this staff member?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                                {% else %}
+                                <span style="color: var(--text-muted); font-size:0.8rem;">Current user</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="no-data">No staff members found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if show_history %}My History{% else %}All Books{% endif %} - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+            <i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-circle-xmark{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fa-solid fa-book-open"></i></div>
+                <h2>LMS</h2>
+                <p>Library Management System</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-label">Student Menu</div>
+                <a href="{{ url_for('student_dashboard') }}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+                <a href="{{ url_for('my_books') }}" {% if not show_history %}class="active"{% endif %}>
+                    <i class="fa-solid fa-book"></i><span>All Books</span>
+                </a>
+                <a href="{{ url_for('student_history') }}" {% if show_history %}class="active"{% endif %}>
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>My History</span>
+                </a>
+            </nav>
+            <div class="sidebar-user">
+                <div class="avatar">{{ session.student_name[0] }}</div>
+                <div class="user-info">
+                    <p>{{ session.student_name }}</p>
+                    <span>{{ session.roll }}</span>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        </aside>
+
+        <div class="main-content">
+            <div class="topbar">
+                {% if show_history %}
+                <h1><i class="fa-solid fa-clock-rotate-left" style="color:var(--gold);margin-right:10px"></i>My Borrow History</h1>
+                {% else %}
+                <h1><i class="fa-solid fa-book" style="color:var(--gold);margin-right:10px"></i>All Books</h1>
+                {% endif %}
+                <div class="topbar-right">
+                    <span><i class="fa-solid fa-id-badge" style="color:var(--gold)"></i> {{ session.roll }}</span>
+                </div>
+            </div>
+
+            <div class="page-content">
+                {% if show_history %}
+                <!-- history view -->
+                <div class="page-header">
+                    <div>
+                        <h2>Borrow History</h2>
+                        <p>All books you have borrowed from the library</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--gold);margin-right:8px"></i>All Transactions</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fa-solid fa-hashtag"></i> #</th>
+                                    <th><i class="fa-solid fa-book"></i> Book Title</th>
+                                    <th><i class="fa-solid fa-user-pen"></i> Author</th>
+                                    <th><i class="fa-solid fa-calendar-plus"></i> Issue Date</th>
+                                    <th><i class="fa-solid fa-calendar-check"></i> Due Date</th>
+                                    <th><i class="fa-solid fa-calendar-xmark"></i> Returned On</th>
+                                    <th><i class="fa-solid fa-circle-dot"></i> Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for h in history %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ h.title }}</strong></td>
+                                    <td>{{ h.author }}</td>
+                                    <td>{{ h.issue_date }}</td>
+                                    <td>{{ h.return_date }}</td>
+                                    <td>{{ h.actual_return or '—' }}</td>
+                                    <td>
+                                        {% if h.status == 'issued' %}
+                                        <span class="badge badge-blue"><i class="fa-solid fa-circle-dot"></i> Issued</span>
+                                        {% else %}
+                                        <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Returned</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i class="fa-solid fa-book-open"></i>
+                                            <p>No borrow history found</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {% else %}
+                <!-- all books view -->
+                <div class="page-header">
+                    <div>
+                        <h2>Library Books</h2>
+                        <p>Browse and find books available in the library</p>
+                    </div>
+                </div>
+
+                <!-- search and filter -->
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-body" style="padding:16px 20px;">
+                        <form method="GET" action="{{ url_for('my_books') }}">
+                            <div class="filter-bar">
+                                <div class="search-input">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" name="search" class="form-control" placeholder="Search by title or author..." value="{{ search }}">
+                                </div>
+                                <select name="genre" class="form-control" style="width:180px;">
+                                    <option value="">All Genres</option>
+                                    {% for g in genres %}
+                                    <option value="{{ g.genre }}" {% if g.genre == selected_genre %}selected{% endif %}>{{ g.genre }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                                </button>
+                                {% if search or selected_genre %}
+                                <a href="{{ url_for('my_books') }}" class="btn btn-outline">
+                                    <i class="fa-solid fa-xmark"></i> Clear
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- books table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list" style="color:var(--gold);margin-right:8px"></i>Available Books</h3>
+                        <span style="font-size:13px;color:var(--text-light);">{{ books|length }} books</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fa-solid fa-hashtag"></i> #</th>
+                                    <th><i class="fa-solid fa-book"></i> Title</th>
+                                    <th><i class="fa-solid fa-user-pen"></i> Author</th>
+                                    <th><i class="fa-solid fa-tag"></i> Genre</th>
+                                    <th><i class="fa-solid fa-copy"></i> Total Copies</th>
+                                    <th><i class="fa-solid fa-circle-check"></i> Available</th>
+                                    <th><i class="fa-solid fa-circle-dot"></i> Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for b in books %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <strong>{{ b.title }}</strong>
+                                        {% if b.id in issued_ids %}
+                                        <span class="badge badge-gold" style="margin-left:6px;font-size:10px;">
+                                            <i class="fa-solid fa-bookmark"></i> Yours
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ b.author }}</td>
+                                    <td><span class="badge badge-blue">{{ b.genre }}</span></td>
+                                    <td>{{ b.total_copies }}</td>
+                                    <td>{{ b.available_copies }}</td>
+                                    <td>
+                                        {% if b.id in issued_ids %}
+                                        <span class="badge badge-gold"><i class="fa-solid fa-bookmark"></i> Issued to You</span>
+                                        {% elif b.available_copies > 0 %}
+                                        <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> Available</span>
+                                        {% else %}
+                                        <span class="badge badge-red"><i class="fa-solid fa-circle-xmark"></i> Not Available</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i class="fa-solid fa-book-open"></i>
+                                            <p>No books found</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>

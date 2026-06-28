@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="login-body">
+
+    <div class="login-page-wrap">
+        <div class="login-left">
+            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80" alt="Library">
+            <div class="login-left-overlay">
+                <i class="fa-solid fa-book-open"></i>
+                <h2>Bengal Institute of Polytechnic</h2>
+                <p>Department of Computer Science & Technology</p>
+                <em>"A good book is a good friend."</em>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+            <div class="login-form-box">
+                <div class="login-form-icon staff-form-icon">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h2>Staff Login</h2>
+                <p>Enter your credentials to access the panel</p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="alert-msg">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            {{ messages[0] }}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/staff/login">
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="username" placeholder="Username" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" id="staffPass" placeholder="Password" required autocomplete="new-password">
+                        <i class="fa-solid fa-eye toggle-pass" onclick="togglePass('staffPass', this)"></i>
+                    </div>
+                    <button type="submit" class="submit-btn staff-submit">
+                        Login <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

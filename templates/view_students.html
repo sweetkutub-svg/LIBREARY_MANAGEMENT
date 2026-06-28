@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div><span class="s-logo-title">LMS</span><span class="s-logo-sub">Library System</span></div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">MANAGEMENT</p>
+            <a href="/staff/dashboard" class="nav-link"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="/staff/manage-books" class="nav-link"><i class="fa-solid fa-book"></i> Books</a>
+            <a href="/staff/students" class="nav-link active"><i class="fa-solid fa-users"></i> Members</a>
+            <a href="/staff/issue-book" class="nav-link"><i class="fa-solid fa-right-left"></i> Issue / Return</a>
+            <p class="nav-label">ACTIONS</p>
+            <a href="/staff/add-book" class="nav-link"><i class="fa-solid fa-plus"></i> Add Book</a>
+            <a href="/staff/add-student" class="nav-link"><i class="fa-solid fa-user-plus"></i> Add Student</a>
+            <a href="/staff/add-staff" class="nav-link"><i class="fa-solid fa-user-shield"></i> Add Staff</a>
+            <a href="/staff/return-book" class="nav-link"><i class="fa-solid fa-rotate-left"></i> Return Book</a>
+            <p class="nav-label">ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Members</h1>
+                <p>Manage student members, book limits and behavior scores.</p>
+            </div>
+            <a href="/staff/add-student" class="header-action-btn">
+                <i class="fa-solid fa-user-plus"></i> Add New Student
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="table-section">
+            <div class="table-header">
+                <h2>All Students</h2>
+                <span class="count-badge">{{ students|length }} members</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Roll Number</th>
+                            <th>Phone</th>
+                            <th>Department</th>
+                            <th>Book Limit</th>
+                            <th>Behavior</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                <div class="member-cell">
+                                    <div class="member-avatar">{{ student.name[0] }}</div>
+                                    <strong>{{ student.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.phone }}</td>
+                            <td>{{ student.department }}</td>
+                            <td>
+                                <form method="POST" action="/staff/update-limit/{{ student.id }}" class="inline-form">
+                                    <div class="limit-edit-wrap">
+                                        <input type="number" name="book_limit" value="{{ student.book_limit }}"
+                                               min="1" max="10" class="limit-input">
+                                        <button type="submit" class="limit-save-btn" title="Save limit">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td>
+                                <span class="badge behavior-badge-{{ student.behavior_label | lower }}">
+                                    {% if student.behavior_label == 'Good' %}
+                                    <i class="fa-solid fa-star"></i>
+                                    {% elif student.behavior_label == 'Medium' %}
+                                    <i class="fa-solid fa-circle-half-stroke"></i>
+                                    {% else %}
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    {% endif %}
+                                    {{ student.behavior_label }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="score-bar-wrap">
+                                    <div class="score-bar" style="width:{{ student.behavior_score }}%;
+                                        background:{% if student.behavior_score >= 75 %}#2d6a4f{% elif student.behavior_score >= 45 %}#d97706{% else %}#c0392b{% endif %};">
+                                    </div>
+                                    <span>{{ student.behavior_score }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="/staff/delete-student/{{ student.id }}"
+                                   class="delete-btn"
+                                   onclick="return confirm('Remove this student?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="no-data">No students found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

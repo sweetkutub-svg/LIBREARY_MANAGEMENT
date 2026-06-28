@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dash-body student-dash-body">
+
+    <aside class="sidebar student-sidebar">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-book-open"></i>
+            <div>
+                <span class="s-logo-title">LMS</span>
+                <span class="s-logo-sub">Library System</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <p class="nav-label">LIBRARY</p>
+            <a href="/student/dashboard" class="nav-link">
+                <i class="fa-solid fa-gauge"></i> Dashboard
+            </a>
+            <a href="/student/all-books" class="nav-link">
+                <i class="fa-solid fa-book"></i> All Books
+            </a>
+            <p class="nav-label">MY ACCOUNT</p>
+            <a href="/logout" class="nav-link logout-link">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-content">
+        <header class="dash-header">
+            <div>
+                <h1>Hello, {{ session.student_name }}</h1>
+                <p>Roll No: {{ session.student_roll }} &nbsp;|&nbsp; Batch 2024-2027 &nbsp;|&nbsp; {{ student.department }}</p>
+            </div>
+            <div class="header-user">
+                <div class="student-behavior-badge behavior-{{ student.behavior_label | lower }}">
+                    <i class="fa-solid fa-{% if student.behavior_label == 'Good' %}star{% elif student.behavior_label == 'Medium' %}circle-half-stroke{% else %}triangle-exclamation{% endif %}"></i>
+                    {{ student.behavior_label }} Member
+                </div>
+                <div class="user-info">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>{{ session.student_name }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- status cards -->
+        <section class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon books-icon"><i class="fa-solid fa-book-open"></i></div>
+                <div class="stat-info">
+                    <h3>{{ active_count }} / {{ student.book_limit }}</h3>
+                    <p>Books Issued</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon {% if total_due > 0 %}overdue-icon{% else %}members-icon{% endif %}">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="{% if total_due > 0 %}text-danger{% endif %}">Rs. {{ total_due }}</h3>
+                    <p>Total Due Fine</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon issued-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="stat-info">
+                    <h3>{{ student.behavior_score }} / 100</h3>
+                    <p>Behavior Score</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon books-icon" style="background:#e0f2fe;color:#0369a1;">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>{{ student.book_limit - active_count }}</h3>
+                    <p>Books Can Issue</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- due / renewal status section -->
+        {% if my_books %}
+        <section class="due-status-section">
+            <div class="due-section-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> My Books - Due & Renewal Status</h2>
+            </div>
+            <div class="due-cards-grid">
+                {% for b in my_books %}
+                {% if b.status == 'issued' %}
+                <div class="due-card {% if b.is_overdue %}due-card-overdue{% elif b.days_left <= 5 %}due-card-warning{% else %}due-card-ok{% endif %}">
+                    <div class="due-card-top">
+                        <div class="due-book-code">{{ b.book_code }}</div>
+                        {% if b.is_overdue %}
+                        <span class="badge badge-overdue">Overdue</span>
+                        {% elif b.days_left <= 5 %}
+                        <span class="badge badge-warning-due">Due Soon</span>
+                        {% else %}
+                        <span class="badge badge-available">On Time</span>
+                        {% endif %}
+                    </div>
+                    <h3>{{ b.title }}</h3>
+                    <p class="due-author">{{ b.author }}</p>
+                    <div class="due-dates">
+                        <div class="due-date-item">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                            <span>Issued: {{ b.issue_date }}</span>
+                        </div>
+                        <div class="due-date-item">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            <span>Due: {{ b.due_date }}</span>
+                        </div>
+                    </div>
+                    {% if b.is_overdue %}
+                    <div class="due-fine-box">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                        Fine Accrued: <strong>Rs. {{ b.fine }}</strong>
+                        <span>(Rs. 2/day after 30 days)</span>
+                    </div>
+                    {% elif b.days_left is not none and b.days_left >= 0 %}
+                    <div class="due-renewal-box">
+                        <i class="fa-solid fa-rotate"></i>
+                        <strong>{{ b.days_left }} days</strong> left to return
+                        &nbsp;|&nbsp; Renewal deadline in <strong>{{ b.renewal_days }} days</strong>
+                    </div>
+                    {% elif b.days_left is not none and b.days_left < 0 %}
+                    <div class="due-fine-box">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Overdue by <strong>{{ b.days_left | abs }} days</strong> — Fine: <strong>Rs. {{ b.fine }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- search -->
+        <section class="search-bar-section">
+            <form action="/student/search" method="GET" class="search-form">
+                <div class="search-input-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="q" placeholder="Search by book title or author..." value="{{ query if query else '' }}">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- all books history -->
+        {% if my_books %}
+        <section class="table-section">
+            <div class="table-header">
+                <h2>My Issued Books - Full History</h2>
+                <span class="count-badge">{{ my_books|length }} total</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Fine (Rs.)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in my_books %}
+                        <tr class="{{ 'overdue-row' if b.is_overdue else '' }}">
+                            <td><code>{{ b.book_code }}</code></td>
+                            <td>
+                                <strong>{{ b.title }}</strong>
+                                {% if b.is_overdue %}
+                                <span class="badge badge-overdue" style="margin-left:6px;">Overdue</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ b.issue_date }}</td>
+                            <td>{{ b.due_date }}</td>
+                            <td>
+                                {% if b.fine > 0 %}
+                                <span class="fine-amount">Rs. {{ b.fine }}</span>
+                                {% else %} — {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if b.status == 'returned' %}badge-returned{% elif b.is_overdue %}badge-overdue{% else %}badge-issued{% endif %}">
+                                    {% if b.is_overdue %}Overdue{% else %}{{ b.status }}{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- all available books -->
+        <section class="table-section" style="margin-bottom:32px;">
+            <div class="table-header">
+                <h2>Available Books</h2>
+                <span class="count-badge">{{ books|length }} books</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td><code>{{ book.book_code }}</code></td>
+                            <td><strong>{{ book.title }}</strong></td>
+                            <td>{{ book.author }}</td>
+                            <td>{{ book.genre }}</td>
+                            <td>{{ book.available_copies }} / {{ book.total_copies }}</td>
+                            <td>
+                                <span class="badge {% if book.available_copies > 0 %}badge-available{% else %}badge-issued{% endif %}">
+                                    {% if book.available_copies > 0 %}Available{% else %}Unavailable{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="no-data">No books found</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

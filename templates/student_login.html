@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - LMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="login-body">
+
+    <div class="login-page-wrap">
+        <div class="login-left">
+            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&q=80" alt="Library">
+            <div class="login-left-overlay">
+                <i class="fa-solid fa-book-open"></i>
+                <h2>Bengal Institute of Polytechnic</h2>
+                <p>Department of Computer Science & Technology</p>
+                <em>"A good book is a good friend."</em>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+
+            <div class="login-form-box">
+                <div class="login-form-icon student-form-icon">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h2>Student Login</h2>
+                <p>Enter your Roll Number and registered Phone Number</p>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="alert-msg">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            {{ messages[0] }}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/student/login">
+                    <div class="input-group">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" name="roll_number" placeholder="Roll Number (e.g. D242507008)" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="password" name="phone" id="stuPass" placeholder="Registered Phone Number" required autocomplete="new-password">
+                        <i class="fa-solid fa-eye toggle-pass" onclick="togglePass('stuPass', this)"></i>
+                    </div>
+                    <button type="submit" class="submit-btn student-submit">
+                        Login <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="login-hint">Use Roll Number as username and registered phone as password</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
