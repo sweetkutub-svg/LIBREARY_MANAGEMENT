@@ -24,7 +24,8 @@ Step 2: Open app.py and set your MySQL password
         'password': '',   <-- put your MySQL password here
 
 Step 3: Run the database setup script
-    python mysql_setup.py
+    Open MySQL Workbench / terminal and run schema.sql:
+        mysql -u root -p < schema.sql
 
     This will create the database and all tables automatically.
 

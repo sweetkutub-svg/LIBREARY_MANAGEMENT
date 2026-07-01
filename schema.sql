@@ -3,14 +3,19 @@
 -- Department: Computer Science & Technology
 -- Batch: 2024-2027
 
-CREATE TABLE IF NOT EXISTS staff (
+CREATE DATABASE IF NOT EXISTS library_bip;
+USE library_bip;
+DROP TABLE IF EXISTS issued_books;
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS staff;
+CREATE TABLE staff (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(100) NOT NULL
 );
-
-CREATE TABLE IF NOT EXISTS students (
+CREATE TABLE students (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     roll_number VARCHAR(30) UNIQUE NOT NULL,
@@ -20,8 +25,7 @@ CREATE TABLE IF NOT EXISTS students (
     behavior_score INT DEFAULT 100,
     behavior_label VARCHAR(20) DEFAULT 'Good'
 );
-
-CREATE TABLE IF NOT EXISTS books (
+CREATE TABLE books (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
     author VARCHAR(100) NOT NULL,
@@ -31,8 +35,7 @@ CREATE TABLE IF NOT EXISTS books (
     total_copies INT DEFAULT 1,
     available_copies INT DEFAULT 1
 );
-
-CREATE TABLE IF NOT EXISTS issued_books (
+CREATE TABLE issued_books (
     id INT AUTO_INCREMENT PRIMARY KEY,
     book_id INT NOT NULL,
     student_id INT NOT NULL,
@@ -44,15 +47,11 @@ CREATE TABLE IF NOT EXISTS issued_books (
     FOREIGN KEY (book_id) REFERENCES books(id),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
-
--- staff accounts
-INSERT IGNORE INTO staff (name, username, password) VALUES
+INSERT INTO staff (name, username, password) VALUES
 ('Abhishek Chakraborty', 'abhishek', 'admin123'),
 ('Rahul Hazra', 'rahul', 'admin123'),
 ('Sunita Roy', 'sunita', 'staff123');
-
--- students
-INSERT IGNORE INTO students (name, roll_number, phone, department, book_limit, behavior_score, behavior_label) VALUES
+INSERT INTO students (name, roll_number, phone, department, book_limit, behavior_score, behavior_label) VALUES
 ('Arnab Nandi', 'D242507008', '9800000001', 'Computer Science & Technology', 3, 100, 'Good'),
 ('Golam Simnani', 'D242507005', '9800000002', 'Computer Science & Technology', 3, 100, 'Good'),
 ('Arpan Das', 'D242507010', '9800000003', 'Computer Science & Technology', 3, 85, 'Good'),
@@ -61,9 +60,7 @@ INSERT IGNORE INTO students (name, roll_number, phone, department, book_limit, b
 ('Deepak Kr Shaw', 'D242507009', '9800000006', 'Computer Science & Technology', 3, 100, 'Good'),
 ('Augnik Biswas', 'D232405788', '9800000007', 'Computer Science & Technology', 3, 75, 'Medium'),
 ('Mukul Ghosh', 'D232405785', '9800000008', 'Computer Science & Technology', 2, 35, 'Bad');
-
--- books with codes
-INSERT IGNORE INTO books (title, author, genre, isbn, book_code, total_copies, available_copies) VALUES
+INSERT INTO books (title, author, genre, isbn, book_code, total_copies, available_copies) VALUES
 ('Introduction to Algorithms', 'Thomas H. Cormen', 'Computer Science', '978-0262033848', 'BK001', 3, 3),
 ('Clean Code', 'Robert C. Martin', 'Computer Science', '978-0132350884', 'BK002', 2, 2),
 ('The Pragmatic Programmer', 'Andrew Hunt', 'Computer Science', '978-0135957059', 'BK003', 2, 2),
